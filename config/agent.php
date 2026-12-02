@@ -14,6 +14,20 @@ return [
 	'max_tokens' => (int) env('AGENT_MAX_TOKENS', 8000),
 
 	/*
+	| Where the agent's model runs: `anthropic` (default) or `ollama` for a free
+	| local model. With `ollama`, set AGENT_MODEL to a pulled model such as
+	| qwen3:8b. Local models have no price entry below, so their runs cost 0.
+	*/
+	'provider' => env('AGENT_PROVIDER', 'anthropic'),
+	'ollama' => [
+		'url' => env('OLLAMA_URL', 'http://localhost:11434'),
+		'context_length' => (int) env('AGENT_OLLAMA_CONTEXT', 8192),
+		'temperature' => (float) env('AGENT_OLLAMA_TEMPERATURE', 0),
+		'think' => (bool) env('AGENT_OLLAMA_THINK', false),
+		'timeout' => (int) env('AGENT_OLLAMA_TIMEOUT', 300),
+	],
+
+	/*
 	| Requests per minute per IP on POST /api/agent/ask.
 	*/
 	'rate_limit_per_minute' => (int) env('AGENT_RATE_LIMIT', 10),

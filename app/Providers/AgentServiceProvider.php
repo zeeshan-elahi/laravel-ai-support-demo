@@ -6,6 +6,7 @@ use Anthropic\Client;
 use App\Agent\AgentRunner;
 use App\Agent\ClaudeClient;
 use App\Agent\Contracts\LlmClient;
+use App\Agent\OllamaClient;
 use App\Agent\Tools\CreateSupportTicketTool;
 use App\Agent\Tools\GetOrderTool;
 use App\Agent\Tools\SearchHelpCenterTool;
@@ -24,6 +25,17 @@ class AgentServiceProvider extends ServiceProvider
 		$this->app->tag([GetOrderTool::class, SearchHelpCenterTool::class, CreateSupportTicketTool::class], 'agent.tools');
 
 		$this->app->singleton(LlmClient::class, function () {
+			if (config('agent.provider') === 'ollama') {
+				$url = (string) config('agent.ollama.url');
+				$maxTokens = (int) config('agent.max_tokens');
+				$contextLength = (int) config('agent.ollama.context_length');
+				$temperature = (float) config('agent.ollama.temperature');
+				$think = (bool) config('agent.ollama.think');
+				$timeoutSeconds = (int) config('agent.ollama.timeout');
+
+				return new OllamaClient($url, $maxTokens, $contextLength, $temperature, $think, $timeoutSeconds);
+			}
+
 			$key = (string) config('services.anthropic.key');
 
 			if ($key === '') {
